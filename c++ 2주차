@@ -1,0 +1,139 @@
+#include <iostream>
+#include <vector>
+#include <string>
+using namespace std;
+
+// 계좌 구조체
+struct Account {
+    string name;
+    int balance;
+};
+
+// 계좌 출력 (Call by Value)
+void showAccount(Account acc) {
+    cout << "이름: " << acc.name << ", 잔액: " << acc.balance << "원\n";
+}
+
+// 입출금 처리 (Call by Address)
+void updateBalance(Account* acc, int amount) {
+    acc->balance += amount;
+}
+
+// 계좌 간 이체 (Call by Reference)
+void transfer(Account& from, Account& to, int amount) {
+    if (from.balance >= amount) {
+        from.balance -= amount;
+        to.balance += amount;
+        cout << "이체 완료!\n";
+    } else {
+        cout << "잔액 부족으로 이체 실패.\n";
+    }
+}
+
+// 계좌 검색
+int findAccount(vector<Account>& accounts, string name) {
+    for (int i = 0; i < accounts.size(); i++) {
+        if (accounts[i].name == name) return i;
+    }
+    return -1;
+}
+
+int main() {
+    vector<Account> accounts;
+    int choice;
+
+    while (true) {
+        cout << "\n===== 은행 계좌 관리 시스템 =====\n";
+        cout << "1. 현재 등록된 계좌 리스트 보기\n";
+        cout << "2. 신규 계좌 등록\n";
+        cout << "3. 입금 및 출금\n";
+        cout << "4. 계좌 간 이체\n";
+        cout << "5. 프로그램 종료\n";
+        cout << "메뉴 선택: ";
+        cin >> choice;
+
+        if (choice == 1) {
+            if (accounts.empty()) {
+                cout << "등록된 계좌가 없습니다.\n";
+            } else {
+                for (Account acc : accounts) {
+                    showAccount(acc);
+                }
+            }
+        }
+
+        else if (choice == 2) {
+            Account newAcc;
+            cout << "등록할 이름 입력: ";
+            cin >> newAcc.name;
+            cout << "초기 잔액 입력: ";
+            cin >> newAcc.balance;
+            accounts.push_back(newAcc);
+            cout << "신규 계좌 등록 완료했습니다.\n";
+        }
+
+        else if (choice == 3) {
+            string name;
+            cout << "조회할 이름 입력: ";
+            cin >> name;
+            int idx = findAccount(accounts, name);
+            if (idx == -1) {
+                cout << "계좌를 찾을 수 없습니다.\n";
+            } else {
+                cout << "현재 " << accounts[idx].name << "님의 잔액: " << accounts[idx].balance << "원\n";
+                int action;
+                cout << "(1) 입금  (2) 출금 선택: ";
+                cin >> action;
+
+                int amount;
+                cout << "거래 금액 입력: ";
+                cin >> amount;
+
+                if (action == 1) {
+                    updateBalance(&accounts[idx], amount);
+                    cout << amount << "원 입금 완료되었습니다.\n";
+                } else if (action == 2) {
+                    if (accounts[idx].balance >= amount) {
+                        updateBalance(&accounts[idx], -amount);
+                        cout << amount << "원 출금 완료되었습니다.\n";
+                    } else {
+                        cout << "잔액 부족으로 출금 실패.\n";
+                    }
+                } else {
+                    cout << "잘못된 선택입니다.\n";
+                }
+
+                cout << "현재 잔액: " << accounts[idx].balance << "원\n";
+            }
+        }
+
+        else if (choice == 4) {
+            string fromName, toName;
+            int amount;
+            cout << "보내는 계좌 이름: ";
+            cin >> fromName;
+            cout << "받는 계좌 이름: ";
+            cin >> toName;
+            int fromIdx = findAccount(accounts, fromName);
+            int toIdx = findAccount(accounts, toName);
+            if (fromIdx == -1 || toIdx == -1) {
+                cout << "계좌를 찾을 수 없습니다.\n";
+            } else {
+                cout << "이체할 금액 입력: ";
+                cin >> amount;
+                transfer(accounts[fromIdx], accounts[toIdx], amount);
+            }
+        }
+
+        else if (choice == 5) {
+            cout << "프로그램을 종료합니다.\n";
+            break;
+        }
+
+        else {
+            cout << "잘못된 입력입니다. 다시 선택해주세요.\n";
+        }
+    }
+
+    return 0;
+}
